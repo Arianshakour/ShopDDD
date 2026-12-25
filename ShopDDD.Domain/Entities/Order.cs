@@ -92,6 +92,9 @@ namespace ShopDDD.Domain.Entities
                 throw new InvalidOperationException("Order item not found.");
 
             _items.Remove(item);
+
+            if (_items.Count == 0)
+                Status = OrderStatus.Cancelled;
         }
 
         public void Pay()

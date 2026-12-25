@@ -1,4 +1,6 @@
 ﻿using ShopDDD.Application.Dtos.Order;
+using ShopDDD.Application.Dtos.OrderItem;
+using ShopDDD.Application.Dtos.ShippingAddress;
 using ShopDDD.Application.Interfaces;
 using ShopDDD.Domain.Common;
 using ShopDDD.Domain.Entities;
@@ -91,6 +93,53 @@ namespace ShopDDD.Application.Services.Order
                 IsSuccess = true,
                 Message = "Order created successfully.",
                 Data = order.Id
+            };
+        }
+
+        public Result GetById(int id)
+        {
+            var order = _orderRepository.GetById(id);
+
+            if (order == null)
+            {
+                return new Result
+                {
+                    IsSuccess = false,
+                    Message = "Order not found."
+                };
+            }
+
+            var response = new OrderResponseDto
+            {
+                Id = order.Id,
+                CustomerId = order.CustomerId,
+                Status = order.Status.ToString(),
+                TotalAmount = order.TotalAmount,
+                CreatedAt = order.CreatedAt,
+
+                ShippingAddress = new ShippingAddressResponseDto
+                {
+                    City = order.ShippingAddress.City,
+                    Street = order.ShippingAddress.Street,
+                    PostalCode = order.ShippingAddress.PostalCode
+                },
+
+                Items = order.Items.Select(item => new OrderItemResponseDto
+                {
+                    Id = item.Id,
+                    ProductId = item.ProductId,
+                    ProductName = item.ProductName,
+                    UnitPrice = item.UnitPrice,
+                    Quantity = item.Quantity,
+                    TotalPrice = item.TotalPrice
+                }).ToList()
+            };
+
+            return new Result
+            {
+                IsSuccess = true,
+                Message = "Order found successfully.",
+                Data = response
             };
         }
     }

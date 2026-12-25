@@ -15,6 +15,16 @@ namespace ShopDDD.Api.Controllers
             _orderService = orderService;
         }
 
+        [HttpGet("{id}")]
+        public IActionResult GetById(int id)
+        {
+            var result = _orderService.GetById(id);
+
+            if (!result.IsSuccess)
+                return NotFound(result);
+
+            return Ok(result);
+        }
         [HttpPost]
         public IActionResult Create(CreateOrderRequestDto request)
         {

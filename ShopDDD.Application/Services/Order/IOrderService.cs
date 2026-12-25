@@ -11,5 +11,6 @@ namespace ShopDDD.Application.Services.Order
     public interface IOrderService
     {
         Result Create(CreateOrderRequestDto request);
+        Result GetById(int id);
     }
 }

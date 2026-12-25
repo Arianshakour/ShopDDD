@@ -1,4 +1,5 @@
-﻿using ShopDDD.Application.Interfaces;
+﻿using Microsoft.EntityFrameworkCore;
+using ShopDDD.Application.Interfaces;
 using ShopDDD.Domain.Entities;
 using ShopDDD.Persistance.Context;
 using System;
@@ -21,6 +22,11 @@ namespace ShopDDD.Persistance.Repositories
         public void Add(Order order)
         {
             _context.Orders.Add(order);
+        }
+
+        public Order? GetById(int id)
+        {
+            return _context.Orders.Include(x => x.Items).FirstOrDefault(x => x.Id == id);
         }
 
         public void SaveChanges()
