@@ -1,5 +1,4 @@
-﻿using ShopDDD.Domain.ValueObjects;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -72,25 +71,50 @@ namespace ShopDDD.Domain.Entities
 
             _addresses.Add(address);
         }
-        public void ChangeAddress(Address oldAddress, Address newAddress)
+        //این دو متد زیر واسه موقعی بود که Address را یک ValueObject گرقته بودیم
+        //public void ChangeAddress(Address oldAddress, Address newAddress)
+        //{
+        //    ArgumentNullException.ThrowIfNull(oldAddress);
+        //    ArgumentNullException.ThrowIfNull(newAddress);
+
+        //    //var index = _addresses.IndexOf(oldAddress);
+
+        //    //if (index == -1)
+        //    //    throw new InvalidOperationException("Address not found.");
+
+        //    //_addresses[index] = newAddress;
+        //    _addresses.Remove(oldAddress);
+        //    _addresses.Add(newAddress);
+        //}
+        //public void RemoveAddress(Address address)
+        //{
+        //    ArgumentNullException.ThrowIfNull(address);
+
+        //    _addresses.Remove(address);
+        //}
+        public void ChangeAddress(int addressId, string city, string street, string postalCode)
         {
-            ArgumentNullException.ThrowIfNull(oldAddress);
-            ArgumentNullException.ThrowIfNull(newAddress);
+            var address = _addresses.FirstOrDefault(x => x.Id == addressId);
 
-            //var index = _addresses.IndexOf(oldAddress);
+            if (address == null)
+                throw new InvalidOperationException("Address not found.");
 
-            //if (index == -1)
-            //    throw new InvalidOperationException("Address not found.");
-
-            //_addresses[index] = newAddress;
-            _addresses.Remove(oldAddress);
-            _addresses.Add(newAddress);
+            address.Change(city, street, postalCode);
         }
-        public void RemoveAddress(Address address)
+
+        public void RemoveAddress(int addressId)
         {
-            ArgumentNullException.ThrowIfNull(address);
+            var address = _addresses.FirstOrDefault(x => x.Id == addressId);
+
+            if (address == null)
+                throw new InvalidOperationException("Address not found.");
 
             _addresses.Remove(address);
+        }
+
+        public Address? GetAddress(int addressId)
+        {
+            return _addresses.FirstOrDefault(x => x.Id == addressId);
         }
     }
 }

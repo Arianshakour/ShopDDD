@@ -23,10 +23,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Controllers\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\ShopDDD.Application\ShopDDD.Application.csproj" />
     <ProjectReference Include="..\ShopDDD.Infrastructure\ShopDDD.Infrastructure.csproj" />
     <ProjectReference Include="..\ShopDDD.Persistance\ShopDDD.Persistance.csproj" />

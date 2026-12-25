@@ -6,32 +6,26 @@ using System.Threading.Tasks;
 
 namespace ShopDDD.Domain.ValueObjects
 {
-    public record Address
+    public record ShippingAddress
     {
-        public string City { get; private set; }
+        public string City { get; private set; } = string.Empty;
 
-        public string Street { get; private set; }
+        public string Street { get; private set; } = string.Empty;
 
-        public string PostalCode { get; private set; }
+        public string PostalCode { get; private set; } = string.Empty;
 
-        private Address()
+        private ShippingAddress()
         {
-            City = string.Empty;
-            Street = string.Empty;
-            PostalCode = string.Empty;
         }
 
-        private Address(string city, string street, string postalCode)
+        private ShippingAddress(string city, string street, string postalCode)
         {
             City = city;
             Street = street;
             PostalCode = postalCode;
         }
 
-        public static Address Create(
-            string city,
-            string street,
-            string postalCode)
+        public static ShippingAddress Create(string city, string street, string postalCode)
         {
             if (string.IsNullOrWhiteSpace(city))
                 throw new ArgumentException("City is required.");
@@ -42,7 +36,7 @@ namespace ShopDDD.Domain.ValueObjects
             if (string.IsNullOrWhiteSpace(postalCode))
                 throw new ArgumentException("Postal code is required.");
 
-            return new Address(city, street, postalCode);
+            return new ShippingAddress(city, street, postalCode);
         }
     }
 }

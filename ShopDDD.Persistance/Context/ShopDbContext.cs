@@ -33,18 +33,26 @@ namespace ShopDDD.Persistance.Context
         {
             base.OnModelCreating(modelBuilder);
 
+            //این زیر واسه موقعی بود که Address را یک ValueObject گرقته بودیم
+            //modelBuilder.Entity<Customer>()
+            //    .OwnsMany(c => c.Addresses, address =>
+            //    {
+            //        address.ToTable("CustomerAddresses");
+
+            //        address.WithOwner()
+            //               .HasForeignKey("CustomerId");
+
+            //        address.Property<int>("Id");
+
+            //        address.HasKey("Id");
+            //    });
+
             modelBuilder.Entity<Customer>()
-                .OwnsMany(c => c.Addresses, address =>
-                {
-                    address.ToTable("CustomerAddresses");
-
-                    address.WithOwner()
-                           .HasForeignKey("CustomerId");
-
-                    address.Property<int>("Id");
-
-                    address.HasKey("Id");
-                });
+                .HasMany(c => c.Addresses)
+                .WithOne()
+                .HasForeignKey("CustomerId")
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<Order>()
                 .OwnsOne(o => o.ShippingAddress);

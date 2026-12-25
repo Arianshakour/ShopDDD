@@ -16,7 +16,7 @@ namespace ShopDDD.Domain.Entities
 
         public int CustomerId { get; private set; }
 
-        public Address ShippingAddress { get; private set; } = null!;
+        public ShippingAddress ShippingAddress { get; private set; } = null!;
 
         public OrderStatus Status { get; private set; }
 
@@ -32,7 +32,7 @@ namespace ShopDDD.Domain.Entities
         {
         }
 
-        private Order(int customerId, Address shippingAddress)
+        private Order(int customerId, ShippingAddress shippingAddress)
         {
             CustomerId = customerId;
             ShippingAddress = shippingAddress;
@@ -40,7 +40,7 @@ namespace ShopDDD.Domain.Entities
             CreatedAt = DateTime.UtcNow;
         }
 
-        public static Order Create(int customerId, Address shippingAddress)
+        public static Order Create(int customerId, ShippingAddress shippingAddress)
         {
             if (customerId <= 0)
                 throw new ArgumentException("Invalid customer ID.");
