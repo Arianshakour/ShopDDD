@@ -12,5 +12,11 @@ namespace ShopDDD.Application.Services.Order
     {
         Result Create(CreateOrderRequestDto request);
         Result GetById(int id);
+        Result ChangeItemQuantity(int orderId, int itemId, int quantity);
+        Result RemoveItem(int orderId, int itemId);
+        Result AddItem(int orderId, int productId, int quantity);
+        Result Pay(int orderId);
+        Result Cancel(int orderId);
+        Result Delete(int orderId);
     }
 }

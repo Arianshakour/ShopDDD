@@ -59,7 +59,15 @@ namespace ShopDDD.Domain.Entities
             if (Status != OrderStatus.Pending)
                 throw new InvalidOperationException("Order cannot be changed.");
 
-            var item = OrderItem.Create(
+            var item = _items.FirstOrDefault(x => x.ProductId == productId);
+
+            if (item != null)
+            {
+                item.ChangeQuantity(item.Quantity + quantity);
+                return;
+            }
+
+            item = OrderItem.Create(
                 productId,
                 productName,
                 unitPrice,

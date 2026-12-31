@@ -12,6 +12,6 @@ namespace ShopDDD.Application.Interfaces
         void Add(Order order);
         void SaveChanges();
         Order? GetById(int id);
-
+        void Delete(Order order);
     }
 }

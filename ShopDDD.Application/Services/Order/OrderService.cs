@@ -4,6 +4,7 @@ using ShopDDD.Application.Dtos.ShippingAddress;
 using ShopDDD.Application.Interfaces;
 using ShopDDD.Domain.Common;
 using ShopDDD.Domain.Entities;
+using ShopDDD.Domain.Enums;
 using ShopDDD.Domain.ValueObjects;
 using System;
 using System.Collections.Generic;
@@ -141,6 +142,217 @@ namespace ShopDDD.Application.Services.Order
                 Message = "Order found successfully.",
                 Data = response
             };
+        }
+        public Result ChangeItemQuantity(int orderId, int itemId, int quantity)
+        {
+            var order = _orderRepository.GetById(orderId);
+
+            if (order == null)
+            {
+                return new Result
+                {
+                    IsSuccess = false,
+                    Message = "Order not found."
+                };
+            }
+
+            try
+            {
+                order.ChangeItemQuantity(itemId, quantity);
+
+                _orderRepository.SaveChanges();
+
+                return new Result
+                {
+                    IsSuccess = true,
+                    Message = "Order item quantity changed successfully."
+                };
+            }
+            catch (Exception ex)
+            {
+                return new Result
+                {
+                    IsSuccess = false,
+                    Message = ex.Message
+                };
+            }
+        }
+        public Result RemoveItem(int orderId, int itemId)
+        {
+            var order = _orderRepository.GetById(orderId);
+
+            if (order == null)
+            {
+                return new Result
+                {
+                    IsSuccess = false,
+                    Message = "Order not found."
+                };
+            }
+
+            try
+            {
+                order.RemoveItem(itemId);
+
+                _orderRepository.SaveChanges();
+
+                return new Result
+                {
+                    IsSuccess = true,
+                    Message = "Order item removed successfully."
+                };
+            }
+            catch (Exception ex)
+            {
+                return new Result
+                {
+                    IsSuccess = false,
+                    Message = ex.Message
+                };
+            }
+        }
+        public Result AddItem(int orderId, int productId, int quantity)
+        {
+            var order = _orderRepository.GetById(orderId);
+
+            if (order == null)
+                return new Result
+                {
+                    IsSuccess = false,
+                    Message = "Order not found."
+                };
+
+            var product = _productRepository.GetById(productId);
+
+            if (product == null)
+                return new Result
+                {
+                    IsSuccess = false,
+                    Message = "Product not found."
+                };
+
+            try
+            {
+                order.AddItem(product.Id,product.Name,product.Price,quantity);
+
+                _orderRepository.SaveChanges();
+
+                return new Result
+                {
+                    IsSuccess = true,
+                    Message = "Item added successfully."
+                };
+            }
+            catch (Exception ex)
+            {
+                return new Result
+                {
+                    IsSuccess = false,
+                    Message = ex.Message
+                };
+            }
+        }
+        public Result Pay(int orderId)
+        {
+            var order = _orderRepository.GetById(orderId);
+
+            if (order == null)
+                return new Result
+                {
+                    IsSuccess = false,
+                    Message = "Order not found."
+                };
+
+            try
+            {
+                order.Pay();
+
+                _orderRepository.SaveChanges();
+
+                return new Result
+                {
+                    IsSuccess = true,
+                    Message = "Order paid successfully."
+                };
+            }
+            catch (Exception ex)
+            {
+                return new Result
+                {
+                    IsSuccess = false,
+                    Message = ex.Message
+                };
+            }
+        }
+        public Result Cancel(int orderId)
+        {
+            var order = _orderRepository.GetById(orderId);
+
+            if (order == null)
+                return new Result
+                {
+                    IsSuccess = false,
+                    Message = "Order not found."
+                };
+
+            try
+            {
+                order.Cancel();
+
+                _orderRepository.SaveChanges();
+
+                return new Result
+                {
+                    IsSuccess = true,
+                    Message = "Order cancelled successfully."
+                };
+            }
+            catch (Exception ex)
+            {
+                return new Result
+                {
+                    IsSuccess = false,
+                    Message = ex.Message
+                };
+            }
+        }
+        public Result Delete(int orderId)
+        {
+            var order = _orderRepository.GetById(orderId);
+
+            if (order == null)
+                return new Result
+                {
+                    IsSuccess = false,
+                    Message = "Order not found."
+                };
+
+            if (order.Status != OrderStatus.Cancelled)
+                return new Result
+                {
+                    IsSuccess = false,
+                    Message = "Only cancelled orders can be deleted."
+                };
+
+            try
+            {
+                _orderRepository.Delete(order);
+                _orderRepository.SaveChanges();
+
+                return new Result
+                {
+                    IsSuccess = true,
+                    Message = "Order deleted successfully."
+                };
+            }
+            catch (Exception ex)
+            {
+                return new Result
+                {
+                    IsSuccess = false,
+                    Message = ex.Message
+                };
+            }
         }
     }
 }

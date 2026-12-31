@@ -29,6 +29,11 @@ namespace ShopDDD.Persistance.Repositories
             return _context.Orders.Include(x => x.Items).FirstOrDefault(x => x.Id == id);
         }
 
+        public void Delete(Order order)
+        {
+            _context.Orders.Remove(order);
+        }
+
         public void SaveChanges()
         {
             _context.SaveChanges();
