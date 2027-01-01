@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using ShopDDD.Application.Interfaces;
+using ShopDDD.Application.Services.Customer;
 using ShopDDD.Application.Services.Order;
+using ShopDDD.Application.Services.Product;
 using ShopDDD.Domain.Entities;
 using ShopDDD.Persistance.Context;
 using ShopDDD.Persistance.Repositories;
@@ -21,6 +23,8 @@ builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IProductService, ProductService>();
+builder.Services.AddScoped<ICustomerService, CustomerService>();
 
 
 var app = builder.Build();

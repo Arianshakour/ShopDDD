@@ -54,6 +54,18 @@ namespace ShopDDD.Domain.Entities
             return new Customer(firstName, lastName, email);
         }
 
+        public void ChangeName(string firstName, string lastName)
+        {
+            if (string.IsNullOrWhiteSpace(firstName))
+                throw new ArgumentException("First name is required.");
+
+            if (string.IsNullOrWhiteSpace(lastName))
+                throw new ArgumentException("Last name is required.");
+
+            FirstName = firstName;
+            LastName = lastName;
+        }
+
         public void ChangeEmail(string email)
         {
             if (string.IsNullOrWhiteSpace(email))

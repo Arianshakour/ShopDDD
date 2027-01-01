@@ -28,87 +28,12 @@ namespace ShopDDD.Application.Services.Order
             _customerRepository = customerRepository;
         }
 
-        public Result Create(CreateOrderRequestDto request)
-        {
-            if (request.Items == null || request.Items.Count == 0)
-            {
-                return new Result
-                {
-                    IsSuccess = false,
-                    Message = "Order must have at least one item."
-                };
-            }
-
-            var customer = _customerRepository.GetById(request.CustomerId);
-
-            if (customer == null)
-            {
-                return new Result
-                {
-                    IsSuccess = false,
-                    Message = "Customer not found."
-                };
-            }
-
-            var address = customer.GetAddress(request.AddressId);
-
-            if (address == null)
-            {
-                return new Result
-                {
-                    IsSuccess = false,
-                    Message = "Address not found."
-                };
-            }
-
-            var shippingAddress = ShippingAddress.Create(
-                address.City,
-                address.Street,
-                address.PostalCode);
-
-            var order = ShopDDD.Domain.Entities.Order.Create(customer.Id, shippingAddress);
-
-            foreach (var item in request.Items)
-            {
-                var product = _productRepository.GetById(item.ProductId);
-
-                if (product == null)
-                    return new Result
-                    {
-                        IsSuccess = false,
-                        Message = "Product not found."
-                    };
-
-                order.AddItem(
-                    product.Id,
-                    product.Name,
-                    product.Price,
-                    item.Quantity);
-            }
-
-            _orderRepository.Add(order);
-            _orderRepository.SaveChanges();
-
-            return new Result
-            {
-                IsSuccess = true,
-                Message = "Order created successfully.",
-                Data = order.Id
-            };
-        }
-
         public Result GetById(int id)
         {
             var order = _orderRepository.GetById(id);
 
             if (order == null)
-            {
-                return new Result
-                {
-                    IsSuccess = false,
-                    Message = "Order not found."
-                };
-            }
+                return ResultHelper.Failure("Order not found.");
 
             var response = new OrderResponseDto
             {
@@ -136,25 +61,100 @@ namespace ShopDDD.Application.Services.Order
                 }).ToList()
             };
 
-            return new Result
-            {
-                IsSuccess = true,
-                Message = "Order found successfully.",
-                Data = response
-            };
+            return ResultHelper.Success(
+                "Order found successfully.",
+                response);
         }
+
+        public Result Create(CreateOrderRequestDto request)
+        {
+            if (request.Items == null || request.Items.Count == 0)
+                return ResultHelper.Failure("Order must have at least one item.");
+
+            var customer = _customerRepository.GetById(request.CustomerId);
+
+            if (customer == null)
+                return ResultHelper.Failure("Customer not found.");
+
+            var address = customer.GetAddress(request.AddressId);
+
+            if (address == null)
+                return ResultHelper.Failure("Address not found.");
+
+            try
+            {
+                var shippingAddress = ShippingAddress.Create(
+                    address.City,
+                    address.Street,
+                    address.PostalCode);
+
+                var order = ShopDDD.Domain.Entities.Order.Create(
+                    customer.Id,
+                    shippingAddress);
+
+                foreach (var item in request.Items)
+                {
+                    var product = _productRepository.GetById(item.ProductId);
+
+                    if (product == null)
+                        return ResultHelper.Failure("Product not found.");
+
+                    order.AddItem(
+                        product.Id,
+                        product.Name,
+                        product.Price,
+                        item.Quantity);
+                }
+
+                _orderRepository.Add(order);
+                _orderRepository.SaveChanges();
+
+                return ResultHelper.Success(
+                    "Order created successfully.",
+                    order.Id);
+            }
+            catch (Exception ex)
+            {
+                return ResultHelper.FromException(ex);
+            }
+        }
+
+        public Result AddItem(int orderId, int productId, int quantity)
+        {
+            var order = _orderRepository.GetById(orderId);
+
+            if (order == null)
+                return ResultHelper.Failure("Order not found.");
+
+            var product = _productRepository.GetById(productId);
+
+            if (product == null)
+                return ResultHelper.Failure("Product not found.");
+
+            try
+            {
+                order.AddItem(
+                    product.Id,
+                    product.Name,
+                    product.Price,
+                    quantity);
+
+                _orderRepository.SaveChanges();
+
+                return ResultHelper.Success("Item added successfully.");
+            }
+            catch (Exception ex)
+            {
+                return ResultHelper.FromException(ex);
+            }
+        }
+
         public Result ChangeItemQuantity(int orderId, int itemId, int quantity)
         {
             var order = _orderRepository.GetById(orderId);
 
             if (order == null)
-            {
-                return new Result
-                {
-                    IsSuccess = false,
-                    Message = "Order not found."
-                };
-            }
+                return ResultHelper.Failure("Order not found.");
 
             try
             {
@@ -162,33 +162,20 @@ namespace ShopDDD.Application.Services.Order
 
                 _orderRepository.SaveChanges();
 
-                return new Result
-                {
-                    IsSuccess = true,
-                    Message = "Order item quantity changed successfully."
-                };
+                return ResultHelper.Success("Item quantity updated successfully.");
             }
             catch (Exception ex)
             {
-                return new Result
-                {
-                    IsSuccess = false,
-                    Message = ex.Message
-                };
+                return ResultHelper.FromException(ex);
             }
         }
+
         public Result RemoveItem(int orderId, int itemId)
         {
             var order = _orderRepository.GetById(orderId);
 
             if (order == null)
-            {
-                return new Result
-                {
-                    IsSuccess = false,
-                    Message = "Order not found."
-                };
-            }
+                return ResultHelper.Failure("Order not found.");
 
             try
             {
@@ -196,72 +183,20 @@ namespace ShopDDD.Application.Services.Order
 
                 _orderRepository.SaveChanges();
 
-                return new Result
-                {
-                    IsSuccess = true,
-                    Message = "Order item removed successfully."
-                };
+                return ResultHelper.Success("Item removed successfully.");
             }
             catch (Exception ex)
             {
-                return new Result
-                {
-                    IsSuccess = false,
-                    Message = ex.Message
-                };
+                return ResultHelper.FromException(ex);
             }
         }
-        public Result AddItem(int orderId, int productId, int quantity)
-        {
-            var order = _orderRepository.GetById(orderId);
 
-            if (order == null)
-                return new Result
-                {
-                    IsSuccess = false,
-                    Message = "Order not found."
-                };
-
-            var product = _productRepository.GetById(productId);
-
-            if (product == null)
-                return new Result
-                {
-                    IsSuccess = false,
-                    Message = "Product not found."
-                };
-
-            try
-            {
-                order.AddItem(product.Id,product.Name,product.Price,quantity);
-
-                _orderRepository.SaveChanges();
-
-                return new Result
-                {
-                    IsSuccess = true,
-                    Message = "Item added successfully."
-                };
-            }
-            catch (Exception ex)
-            {
-                return new Result
-                {
-                    IsSuccess = false,
-                    Message = ex.Message
-                };
-            }
-        }
         public Result Pay(int orderId)
         {
             var order = _orderRepository.GetById(orderId);
 
             if (order == null)
-                return new Result
-                {
-                    IsSuccess = false,
-                    Message = "Order not found."
-                };
+                return ResultHelper.Failure("Order not found.");
 
             try
             {
@@ -269,31 +204,20 @@ namespace ShopDDD.Application.Services.Order
 
                 _orderRepository.SaveChanges();
 
-                return new Result
-                {
-                    IsSuccess = true,
-                    Message = "Order paid successfully."
-                };
+                return ResultHelper.Success("Order paid successfully.");
             }
             catch (Exception ex)
             {
-                return new Result
-                {
-                    IsSuccess = false,
-                    Message = ex.Message
-                };
+                return ResultHelper.FromException(ex);
             }
         }
+
         public Result Cancel(int orderId)
         {
             var order = _orderRepository.GetById(orderId);
 
             if (order == null)
-                return new Result
-                {
-                    IsSuccess = false,
-                    Message = "Order not found."
-                };
+                return ResultHelper.Failure("Order not found.");
 
             try
             {
@@ -301,58 +225,36 @@ namespace ShopDDD.Application.Services.Order
 
                 _orderRepository.SaveChanges();
 
-                return new Result
-                {
-                    IsSuccess = true,
-                    Message = "Order cancelled successfully."
-                };
+                return ResultHelper.Success("Order cancelled successfully.");
             }
             catch (Exception ex)
             {
-                return new Result
-                {
-                    IsSuccess = false,
-                    Message = ex.Message
-                };
+                return ResultHelper.FromException(ex);
             }
         }
+
         public Result Delete(int orderId)
         {
             var order = _orderRepository.GetById(orderId);
 
             if (order == null)
-                return new Result
-                {
-                    IsSuccess = false,
-                    Message = "Order not found."
-                };
+                return ResultHelper.Failure("Order not found.");
 
-            if (order.Status != OrderStatus.Cancelled)
-                return new Result
-                {
-                    IsSuccess = false,
-                    Message = "Only cancelled orders can be deleted."
-                };
+            if (order.Status != Domain.Enums.OrderStatus.Cancelled)
+                return ResultHelper.Failure("Only cancelled orders can be deleted.");
 
             try
             {
                 _orderRepository.Delete(order);
                 _orderRepository.SaveChanges();
 
-                return new Result
-                {
-                    IsSuccess = true,
-                    Message = "Order deleted successfully."
-                };
+                return ResultHelper.Success("Order deleted successfully.");
             }
             catch (Exception ex)
             {
-                return new Result
-                {
-                    IsSuccess = false,
-                    Message = ex.Message
-                };
+                return ResultHelper.FromException(ex);
             }
         }
+
     }
 }

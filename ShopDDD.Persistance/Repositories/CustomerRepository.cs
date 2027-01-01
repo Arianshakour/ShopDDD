@@ -22,6 +22,19 @@ namespace ShopDDD.Persistance.Repositories
         {
             return _context.Customers.Include(x => x.Addresses).FirstOrDefault(x => x.Id == id);
         }
+        public List<Customer> GetAll()
+        {
+            return _context.Customers.Include(x => x.Addresses).ToList();
+        }
+        public void Add(Customer customer)
+        {
+            _context.Customers.Add(customer);
+        }
+
+        public void Delete(Customer customer)
+        {
+            _context.Customers.Remove(customer);
+        }
 
         public void SaveChanges()
         {

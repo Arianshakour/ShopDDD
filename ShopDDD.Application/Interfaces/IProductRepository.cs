@@ -11,6 +11,8 @@ namespace ShopDDD.Application.Interfaces
     {
         Product? GetById(int id);
         void SaveChanges();
-
+        void Add(Product product);
+        List<Product> GetAll();
+        void Delete(Product product);
     }
 }

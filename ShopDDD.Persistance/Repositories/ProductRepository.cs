@@ -22,6 +22,21 @@ namespace ShopDDD.Persistance.Repositories
             return _context.Products.FirstOrDefault(x => x.Id == id);
         }
 
+        public List<Product> GetAll()
+        {
+            return _context.Products.ToList();
+        }
+
+        public void Add(Product product)
+        {
+            _context.Products.Add(product);
+        }
+
+        public void Delete(Product product)
+        {
+            _context.Products.Remove(product);
+        }
+
         public void SaveChanges()
         {
             _context.SaveChanges();

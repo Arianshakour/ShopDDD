@@ -10,6 +10,9 @@ namespace ShopDDD.Application.Interfaces
     public interface ICustomerRepository
     {
         Customer? GetById(int id);
+        List<Customer> GetAll();
+        void Add(Customer customer);
+        void Delete(Customer customer);
         void SaveChanges();
     }
 }
