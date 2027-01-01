@@ -25,4 +25,8 @@
     <ProjectReference Include="..\ShopDDD.Domain\ShopDDD.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Dtos\User\" />
+  </ItemGroup>
+
 </Project>
