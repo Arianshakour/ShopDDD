@@ -28,6 +28,12 @@ namespace ShopDDD.Persistance.Context
 
         public DbSet<Product> Products => Set<Product>();
 
+        public DbSet<User> Users { get; set; }
+
+        public DbSet<Role> Roles => Set<Role>(); //فرقی با { get; set; } ندارد 
+
+        public DbSet<Permission> Permissions { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -63,6 +69,42 @@ namespace ShopDDD.Persistance.Context
                 .HasForeignKey("OrderId")
                 .IsRequired()
                 .OnDelete(DeleteBehavior.Cascade);
+
+            // User
+            modelBuilder.Entity<User>(entity =>
+            {      
+                entity.HasIndex(x => x.Username).IsUnique();
+
+                entity.HasMany(x => x.Roles)
+                    .WithOne()
+                    .HasForeignKey("UserId")
+                    .IsRequired()
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // UserRole
+            modelBuilder.Entity<UserRole>()
+                .HasIndex("UserId", nameof(UserRole.RoleId)).IsUnique();
+
+            // Role
+            modelBuilder.Entity<Role>(entity =>
+            {
+                entity.HasIndex(x => x.Name).IsUnique();
+
+                entity.HasMany(x => x.Permissions)
+                    .WithOne()
+                    .HasForeignKey("RoleId")
+                    .IsRequired()
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // RolePermission
+            modelBuilder.Entity<RolePermission>()
+                .HasIndex("RoleId", nameof(RolePermission.PermissionId)).IsUnique();
+
+            // Permission
+            modelBuilder.Entity<Permission>()
+                .HasIndex(x => x.Name).IsUnique();
         }
     }
 }
